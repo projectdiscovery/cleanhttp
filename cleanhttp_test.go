@@ -73,6 +73,30 @@ func TestMatcher(t *testing.T) {
 			want: nil,
 		},
 		{
+			name: "cloudflare redirect - not to root",
+			response: Response{
+				StatusCode: 301,
+				Headers: map[string]string{
+					"server":   "cloudflare",
+					"location": "https://example.com/path",
+				},
+				RequestURL: "https://example.com:2052/",
+			},
+			want: []string{"cloudflare_redirection"},
+		},
+		{
+			name: "cloudflare redirect - different host",
+			response: Response{
+				StatusCode: 301,
+				Headers: map[string]string{
+					"server":   "cloudflare",
+					"location": "https://different.com/",
+				},
+				RequestURL: "https://example.com:2052/",
+			},
+			want: []string{"cloudflare_redirection"},
+		},
+		{
 			name: "cloudflare ports blocked waf match",
 			response: Response{
 				StatusCode: 403,
