@@ -12,9 +12,9 @@ cleanhttp defines signature patterns for HTTP responses that identify wildcard s
 - `http_status_code`: Single or Range of status codes (e.g., "500-599").
 - `http_header:` Key-value pairs for HTTP headers.
 - `http_title:` Exact or Partial title match.
-- `http_title_regex`: Regex pattern for matching the title.
+- `http_title_regex`: List of regex patterns; the response title must match at least one of them.
 - `http_body:` List of strings that must be contained in the response body.
-- `http_body_regex`: List of regex patterns that must be contained in the response body.
+- `http_body_regex`: List of regex patterns; the response body must match at least one of them.
 
 **Example:**
 ```json
