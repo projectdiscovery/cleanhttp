@@ -41,10 +41,10 @@ func TestMatcher(t *testing.T) {
 			response: Response{
 				StatusCode: 301,
 				Headers: map[string]string{
-					"server":                 "cloudflare",
-					"location":               "https://example.com/",
-					"x-original-request-url": "https://example.com:2052/",
+					"server":   "cloudflare",
+					"location": "https://example.com/",
 				},
+				RequestURL: "https://example.com:2052/",
 			},
 			want: []string{"cloudflare_redirection"},
 		},
@@ -53,10 +53,10 @@ func TestMatcher(t *testing.T) {
 			response: Response{
 				StatusCode: 301,
 				Headers: map[string]string{
-					"server":                 "cloudflare",
-					"location":               "https://example.com/",
-					"x-original-request-url": "https://example.com:9999/",
+					"server":   "cloudflare",
+					"location": "https://example.com/",
 				},
+				RequestURL: "https://example.com:9999/",
 			},
 			want: nil,
 		},
@@ -65,10 +65,10 @@ func TestMatcher(t *testing.T) {
 			response: Response{
 				StatusCode: 301,
 				Headers: map[string]string{
-					"server":                 "cloudflare",
-					"location":               "https://example.com:8080/",
-					"x-original-request-url": "https://example.com:2052/",
+					"server":   "cloudflare",
+					"location": "https://example.com:8080/",
 				},
+				RequestURL: "https://example.com:2052/",
 			},
 			want: nil,
 		},
@@ -77,24 +77,53 @@ func TestMatcher(t *testing.T) {
 			response: Response{
 				StatusCode: 301,
 				Headers: map[string]string{
-					"server":                 "cloudflare",
-					"location":               "https://example.com/path",
-					"x-original-request-url": "https://example.com:2052/",
+					"server":   "cloudflare",
+					"location": "https://example.com/path",
 				},
+				RequestURL: "https://example.com:2052/",
 			},
-			want: nil,
+			want: []string{"cloudflare_redirection"},
 		},
 		{
 			name: "cloudflare redirect - different host",
 			response: Response{
 				StatusCode: 301,
 				Headers: map[string]string{
-					"server":                 "cloudflare",
-					"location":               "https://different.com/",
-					"x-original-request-url": "https://example.com:2052/",
+					"server":   "cloudflare",
+					"location": "https://different.com/",
 				},
+				RequestURL: "https://example.com:2052/",
 			},
-			want: nil,
+			want: []string{"cloudflare_redirection"},
+		},
+		{
+			name: "cloudflare ports blocked waf match",
+			response: Response{
+				StatusCode: 403,
+				Headers: map[string]string{
+					"server":          "cloudflare",
+					"cf-mitigated":    "challenge",
+					"cf-ray":          "960c65a8ecd4826b-TPE",
+					"content-type":    "text/html; charset=UTF-8",
+					"x-frame-options": "SAMEORIGIN",
+				},
+				Body:       "<!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title>",
+				Title:      "Just a moment...",
+				RequestURL: "http://example.com:8080/",
+			},
+			want: []string{"cloudflare_ports_blocked_waf"},
+		},
+		{
+			name: "cloudflare ports blocked waf - alternative title regex",
+			response: Response{
+				StatusCode: 403,
+				Headers: map[string]string{
+					"server": "cloudflare",
+				},
+				Title:      "Attention Required! | Cloudflare",
+				RequestURL: "http://example.com:8080/",
+			},
+			want: []string{"cloudflare_ports_blocked_waf"},
 		},
 		{
 			name: "akamai match",
